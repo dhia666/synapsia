@@ -1,0 +1,666 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Synapsia - AI Medical Learning Platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: ai
+    description: AI medical content generation
+  - name: history
+    description: Study history management
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /ask:
+    post:
+      operationId: askMedicalQuestion
+      tags: [ai]
+      summary: Ask a medical question
+      description: Get a structured AI explanation for a medical topic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AskRequest"
+      responses:
+        "200":
+          description: Structured medical explanation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AskResponse"
+        "503":
+          description: AI service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /generate-case:
+    post:
+      operationId: generateClinicalCase
+      tags: [ai]
+      summary: Generate a clinical case study
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateCaseRequest"
+      responses:
+        "200":
+          description: Clinical case study
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClinicalCaseResponse"
+        "503":
+          description: AI service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /generate-flashcards:
+    post:
+      operationId: generateFlashcards
+      tags: [ai]
+      summary: Generate flashcards from a topic or case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateFlashcardsRequest"
+      responses:
+        "200":
+          description: Flashcard set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashcardsResponse"
+        "503":
+          description: AI service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /generate-quiz:
+    post:
+      operationId: generateQuiz
+      tags: [ai]
+      summary: Generate a quiz from a topic or case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateQuizRequest"
+      responses:
+        "200":
+          description: Quiz questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizResponse"
+        "503":
+          description: AI service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /plan-animation:
+    post:
+      operationId: planAnimation
+      tags: [ai]
+      summary: Plan a 3D medical animation scene
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanAnimationRequest"
+      responses:
+        "200":
+          description: Animation scene plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnimationPlanResponse"
+        "503":
+          description: AI service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /render-animation:
+    post:
+      operationId: renderAnimation
+      tags: [ai]
+      summary: Render a 3D animation from a scene plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenderAnimationRequest"
+      responses:
+        "200":
+          description: Rendered animation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RenderAnimationResponse"
+        "503":
+          description: 3D generation service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /history:
+    get:
+      operationId: getHistory
+      tags: [history]
+      summary: Get all study history items
+      responses:
+        "200":
+          description: List of history items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryListResponse"
+
+  /history/save:
+    post:
+      operationId: saveHistory
+      tags: [history]
+      summary: Save a study item to history
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveHistoryRequest"
+      responses:
+        "200":
+          description: Saved history item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryItem"
+
+  /history/{id}:
+    delete:
+      operationId: deleteHistoryItem
+      tags: [history]
+      summary: Delete a history item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /demo/preload:
+    get:
+      operationId: getPreloadedDemo
+      tags: [ai]
+      summary: Get preloaded demo data for myocardial infarction
+      responses:
+        "200":
+          description: Preloaded demo content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoPreloadResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        detail:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+
+    AskRequest:
+      type: object
+      properties:
+        topic:
+          type: string
+          description: Medical topic to explain
+        context:
+          type: string
+          description: Optional additional context
+      required:
+        - topic
+
+    MedicalExplanation:
+      type: object
+      properties:
+        definition:
+          type: string
+        mechanism:
+          type: string
+        symptoms:
+          type: string
+        diagnosis:
+          type: string
+        treatment:
+          type: string
+        takeaway:
+          type: string
+      required:
+        - definition
+        - mechanism
+        - symptoms
+        - diagnosis
+        - treatment
+        - takeaway
+
+    AskResponse:
+      type: object
+      properties:
+        topic:
+          type: string
+        explanation:
+          $ref: "#/components/schemas/MedicalExplanation"
+        generatedAt:
+          type: string
+      required:
+        - topic
+        - explanation
+        - generatedAt
+
+    GenerateCaseRequest:
+      type: object
+      properties:
+        topic:
+          type: string
+        specialty:
+          type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        yearOfStudy:
+          type: integer
+      required:
+        - topic
+
+    ClinicalCase:
+      type: object
+      properties:
+        patientAge:
+          type: integer
+        patientGender:
+          type: string
+        chiefComplaint:
+          type: string
+        historyOfPresentIllness:
+          type: string
+        pastMedicalHistory:
+          type: string
+        examinationFindings:
+          type: string
+        likelyDiagnosis:
+          type: string
+        reflectionQuestions:
+          type: array
+          items:
+            type: string
+      required:
+        - patientAge
+        - patientGender
+        - chiefComplaint
+        - historyOfPresentIllness
+        - pastMedicalHistory
+        - examinationFindings
+        - likelyDiagnosis
+        - reflectionQuestions
+
+    ClinicalCaseResponse:
+      type: object
+      properties:
+        topic:
+          type: string
+        specialty:
+          type: string
+        difficulty:
+          type: string
+        case:
+          $ref: "#/components/schemas/ClinicalCase"
+        generatedAt:
+          type: string
+      required:
+        - topic
+        - case
+        - generatedAt
+
+    GenerateFlashcardsRequest:
+      type: object
+      properties:
+        topic:
+          type: string
+        caseContent:
+          type: string
+          description: Optional clinical case content to generate flashcards from
+      required:
+        - topic
+
+    Flashcard:
+      type: object
+      properties:
+        id:
+          type: string
+        front:
+          type: string
+        back:
+          type: string
+      required:
+        - id
+        - front
+        - back
+
+    FlashcardsResponse:
+      type: object
+      properties:
+        topic:
+          type: string
+        flashcards:
+          type: array
+          items:
+            $ref: "#/components/schemas/Flashcard"
+        generatedAt:
+          type: string
+      required:
+        - topic
+        - flashcards
+        - generatedAt
+
+    GenerateQuizRequest:
+      type: object
+      properties:
+        topic:
+          type: string
+        caseContent:
+          type: string
+        numberOfQuestions:
+          type: integer
+          default: 5
+      required:
+        - topic
+
+    QuizOption:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+      required:
+        - id
+        - text
+
+    QuizQuestion:
+      type: object
+      properties:
+        id:
+          type: string
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizOption"
+        correctAnswer:
+          type: string
+        explanation:
+          type: string
+      required:
+        - id
+        - question
+        - options
+        - correctAnswer
+        - explanation
+
+    QuizResponse:
+      type: object
+      properties:
+        topic:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizQuestion"
+        generatedAt:
+          type: string
+      required:
+        - topic
+        - questions
+        - generatedAt
+
+    PlanAnimationRequest:
+      type: object
+      properties:
+        prompt:
+          type: string
+          description: User's natural language description of the animation
+      required:
+        - prompt
+
+    AnimationStep:
+      type: object
+      properties:
+        step:
+          type: integer
+        description:
+          type: string
+        duration:
+          type: string
+      required:
+        - step
+        - description
+        - duration
+
+    AnimationPlan:
+      type: object
+      properties:
+        scenario:
+          type: string
+        organSystem:
+          type: string
+        structures:
+          type: array
+          items:
+            type: string
+        labels:
+          type: array
+          items:
+            type: string
+        animationSteps:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnimationStep"
+        cameraFocus:
+          type: string
+        educationalSummary:
+          type: string
+      required:
+        - scenario
+        - organSystem
+        - structures
+        - labels
+        - animationSteps
+        - cameraFocus
+        - educationalSummary
+
+    AnimationPlanResponse:
+      type: object
+      properties:
+        prompt:
+          type: string
+        plan:
+          $ref: "#/components/schemas/AnimationPlan"
+        supported:
+          type: boolean
+        generatedAt:
+          type: string
+      required:
+        - prompt
+        - plan
+        - supported
+        - generatedAt
+
+    RenderAnimationRequest:
+      type: object
+      properties:
+        plan:
+          $ref: "#/components/schemas/AnimationPlan"
+      required:
+        - plan
+
+    RenderAnimationResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [completed, processing, failed, demo]
+        outputUrl:
+          type: string
+        thumbnailUrl:
+          type: string
+        educationalSummary:
+          type: string
+        scenario:
+          type: string
+        message:
+          type: string
+        generatedAt:
+          type: string
+      required:
+        - status
+        - generatedAt
+
+    HistoryItemType:
+      type: string
+      enum: [explanation, case, flashcards, quiz, animation]
+
+    HistoryItem:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          $ref: "#/components/schemas/HistoryItemType"
+        topic:
+          type: string
+        title:
+          type: string
+        content:
+          type: object
+          additionalProperties: true
+        savedAt:
+          type: string
+      required:
+        - id
+        - type
+        - topic
+        - title
+        - content
+        - savedAt
+
+    HistoryListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HistoryItem"
+        total:
+          type: integer
+      required:
+        - items
+        - total
+
+    SaveHistoryRequest:
+      type: object
+      properties:
+        type:
+          $ref: "#/components/schemas/HistoryItemType"
+        topic:
+          type: string
+        title:
+          type: string
+        content:
+          type: object
+          additionalProperties: true
+      required:
+        - type
+        - topic
+        - title
+        - content
+
+    DemoPreloadResponse:
+      type: object
+      properties:
+        explanation:
+          $ref: "#/components/schemas/AskResponse"
+        clinicalCase:
+          $ref: "#/components/schemas/ClinicalCaseResponse"
+        flashcards:
+          $ref: "#/components/schemas/FlashcardsResponse"
+        animationPlan:
+          $ref: "#/components/schemas/AnimationPlanResponse"
+      required:
+        - explanation
+        - clinicalCase
+        - flashcards
+        - animationPlan

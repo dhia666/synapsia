@@ -1,0 +1,103 @@
+Modify the existing Synapsia platform to use a unified chat-based interface instead of exposing all features as separate primary sections.
+
+MODEL STRATEGY
+Assume the app uses one main locally hosted medical-specialized LLM for all features:
+- preferred model: MedGemma 1.5 4B IT
+- fallback model: MediPhi-Instruct 3.8B
+
+The model should be configured through environment variables and used across:
+- Tutor
+- Flashcards
+- Quiz generation
+- 3D visualization planning
+
+Do not redesign the app around multiple visible feature pages.
+Instead, redesign the user experience so that all major actions are accessible from one main assistant interface.
+
+NEW UX REQUIREMENT
+Create a main assistant workspace similar to ChatGPT:
+- one central conversation area
+- one main input box
+- one attachment button
+- one + tools button
+
+When the user clicks the + button, show a compact tools menu with:
+- Tutor
+- Generate Flashcards
+- Generate Quiz
+- Visualize in 3D
+
+When a tool is selected, its UI should appear inline in front of the user inside the same workspace, not as a separate disconnected product area.
+
+EXAMPLES
+- If the user selects Tutor, the assistant behaves like a grounded medical tutor
+- If the user selects Generate Flashcards, open a compact inline panel to generate flashcards from text prompt, uploaded files, or selected website text
+- If the user selects Generate Quiz, open a compact inline panel to generate quizzes from text prompt, uploaded files, or selected website text
+- If the user selects Visualize in 3D, open an inline panel that accepts:
+  - image attachments
+  - text-based medical use cases
+  - extracted resource content when relevant
+
+RAG TUTOR
+Upgrade the tutor feature into a RAG-powered tutor.
+The tutor must be able to answer from:
+- direct prompts
+- uploaded attachments
+- selected text from external websites via extension mode
+
+The answer should prioritize the student's attached or selected resources when available.
+
+ATTACHMENTS
+Add attachment support directly in the main assistant interface.
+The same attachment system should support:
+- Tutor
+- Flashcards
+- Quiz
+- 3D Visualizer
+
+ATTACHMENT RULES
+- Tutor: accepts text resources, PDFs, notes, and selected website content
+- Flashcards: accepts text prompt, uploaded course content, or selected website text
+- Quiz: accepts text prompt, uploaded course content, or selected website text
+- 3D Visualizer: accepts image attachments or text use cases
+
+3D VISUALIZER BEHAVIOR
+If the student uploads an image:
+- analyze the image
+- extract the main anatomical or pathological concept
+- produce a 3D visualization request
+
+If the student writes a use case:
+- analyze the text
+- identify the medical structures and pathology
+- produce a structured illustration plan for 3D understanding
+
+EXTENSION MODE
+Keep support for running the app:
+1. as a normal website
+2. as a browser extension
+
+In extension mode, allow the student to:
+- highlight text on external websites
+- send selected text into the main assistant
+- choose Tutor / Flashcards / Quiz from the + tools menu
+- receive grounded results based on selected content
+
+UI REQUIREMENTS
+- Keep the current clean medical SaaS design
+- Replace separate primary feature pages with one unified assistant experience
+- Add a floating tools menu triggered by the + button
+- Add attachment chips and source previews
+- Add a “Based on your source” indicator for grounded answers
+- Keep a study history area, but do not force the user to navigate away from the main assistant for normal actions
+
+IMPLEMENTATION GOAL
+The final local app should feel like one intelligent assistant that can:
+- explain
+- generate revision material
+- analyze attached resources
+- assist on external websites
+- help visualize medical concepts in 3D
+
+Do not rebuild from scratch.
+Refactor the existing app into this unified assistant workflow while preserving current core logic.

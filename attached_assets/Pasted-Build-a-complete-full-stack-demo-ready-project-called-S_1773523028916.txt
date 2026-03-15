@@ -1,0 +1,302 @@
+Build a complete full-stack demo-ready project called “Synapsia”.
+
+IMPORTANT:
+I want you to generate the entire project codebase, including:
+1. frontend
+2. backend
+3. LM Studio AI integration
+4. 3D generator API integration
+5. local API routes
+6. sample medical demo data
+7. documentation and setup instructions
+
+This project is for a hackathon demo.
+The target users are medical students in Tunisia.
+
+GOAL
+Create an AI-powered medical learning platform that allows users to:
+- ask medical questions
+- generate structured explanations
+- generate clinical case studies
+- generate flashcards
+- generate quizzes
+- generate prompt-based 3D medical animations or visualizations
+- save study history
+
+MAIN DEMO FLOW
+Use myocardial infarction as the default end-to-end demo journey.
+
+The user should be able to:
+1. Ask: “Explain myocardial infarction”
+2. See a structured answer with:
+   - Definition
+   - Mechanism / pathophysiology
+   - Signs and symptoms
+   - Diagnosis
+   - Treatment
+   - Key takeaway
+3. Click “Generate Clinical Case”
+4. Get a realistic cardiology case study
+5. Click “Generate Flashcards”
+6. Get flashcards from the case
+7. Go to the 3D visualizer
+8. Enter: “Show how a heart attack happens”
+9. The system should use the AI agent to create a structured scene plan
+10. The backend should call a general 3D generation API using an API key
+11. The UI should show generation progress and display the resulting 3D visualization or animation/video
+12. The result should be savable to study history
+
+ARCHITECTURE REQUIREMENTS
+Generate a real codebase with this architecture:
+
+FRONTEND
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- clean component architecture
+- responsive UI
+- polished, modern, educational SaaS design
+
+BACKEND
+- FastAPI in Python
+- modular routes
+- service layer
+- LM Studio integration service
+- 3D generator integration service
+- history storage using local JSON or SQLite for demo simplicity
+
+AI AGENT
+- one orchestrator medical education agent only
+- no multi-agent architecture
+- the agent should route requests internally by intent:
+  - explain_topic
+  - generate_case
+  - generate_flashcards
+  - generate_quiz
+  - plan_animation
+
+LM STUDIO INTEGRATION
+Assume LM Studio runs locally with an OpenAI-compatible API.
+Use:
+- base URL from environment variable
+- model name from environment variable
+
+Create a backend service that sends prompts to LM Studio and returns structured outputs.
+
+Default model:
+Qwen2.5-7B-Instruct
+
+3D GENERATOR INTEGRATION
+The system must not try to generate arbitrary 3D worlds locally.
+Instead, integrate a general external 3D generation or rendering API using an API key stored in environment variables.
+
+The 3D generation pipeline should support only these scenarios for the MVP:
+- myocardial_infarction
+- asthma
+- kidney_stone
+
+The AI agent must output a strict JSON scene plan.
+The backend must map each scenario to an appropriate prompt or payload for the 3D generation API.
+
+The backend must call the external 3D API using the API key and handle:
+- request submission
+- polling or waiting for generation status if needed
+- retrieval of the final output URL, 3D asset, or rendered animation
+
+The frontend must never call the 3D generation service directly.
+The frontend only calls backend endpoints.
+
+PROJECT FILES TO GENERATE
+
+Generate all necessary files for a complete working project, including:
+
+Frontend:
+- landing page
+- dashboard page
+- AI tutor page
+- clinical case page
+- flashcards page
+- 3D visualizer page
+- study history page
+- reusable UI components
+- API utility layer
+
+Backend:
+- main.py
+- routes for ask, generate-case, generate-flashcards, generate-quiz, plan-animation, render-animation, history
+- services/lmstudio_service.py
+- services/medical_agent.py
+- services/three_d_service.py
+- schemas for requests and responses
+- environment config
+- sample medical prompts
+
+3D integration:
+- placeholder integration for a generic 3D generation API
+- service logic to send prompts and retrieve outputs
+- clear abstraction so the API provider can be swapped later
+
+Config and docs:
+- README.md
+- .env.example
+- startup instructions
+- local setup instructions for LM Studio and the 3D API configuration
+- project folder structure
+
+UI DESIGN REQUIREMENTS
+The interface must be:
+- clean
+- user-friendly
+- visually impressive
+- professional
+- soft medical colors
+- white or very light background
+- blue / teal accents
+- rounded cards
+- polished loading states
+- smooth transitions
+- ready for a demo video
+
+PAGES TO INCLUDE
+
+1. Landing page
+- hero section
+- features
+- how it works
+- demo journey
+- CTA buttons
+
+2. Dashboard
+- Ask AI Tutor
+- Generate Clinical Case
+- Create Flashcards
+- Visualize in 3D
+- recent study history
+
+3. AI Tutor page
+- medical chat input
+- structured response sections
+- actions to generate case, flashcards, quiz, 3D visualization
+
+4. Clinical Case page
+- form with topic, specialty, difficulty, year of study
+- generated case card
+- save button
+- generate flashcards button
+
+5. Flashcards page
+- card deck UI
+- front/back cards
+- study mode
+- quiz mode
+
+6. 3D Visualizer page
+- prompt input
+- scene plan display
+- supported scenarios display
+- generation progress
+- final 3D visualization / animation preview
+- educational summary
+
+7. Study History page
+- saved chats
+- saved cases
+- saved flashcards
+- saved animations or visualizations
+
+API ENDPOINTS
+Create these backend endpoints:
+
+POST /api/ask
+POST /api/generate-case
+POST /api/generate-flashcards
+POST /api/generate-quiz
+POST /api/plan-animation
+POST /api/render-animation
+GET /api/history
+POST /api/history/save
+
+PROMPT LOGIC
+Create prompt templates in the backend for:
+
+1. explain_topic
+Return:
+- definition
+- mechanism
+- symptoms
+- diagnosis
+- treatment
+- takeaway
+
+2. generate_case
+Return:
+- patient age and gender
+- chief complaint
+- HPI
+- past history
+- examination findings
+- likely diagnosis
+- reflection questions
+
+3. generate_flashcards
+Return:
+- front/back flashcards
+
+4. generate_quiz
+Return:
+- MCQs and answers
+
+5. plan_animation
+Return strict JSON:
+{
+  "scenario": "",
+  "organ_system": "",
+  "structures": [],
+  "labels": [],
+  "animation_steps": [],
+  "camera_focus": "",
+  "educational_summary": ""
+}
+
+DEMO REQUIREMENTS
+Preload the app with sample myocardial infarction data so it can be demoed immediately without extra content generation.
+
+Also include sample flows for:
+- asthma
+- kidney stone
+
+ERROR HANDLING
+Add robust handling for:
+- LM Studio unavailable
+- 3D generation API failure
+- invalid AI JSON output
+- missing output asset or video URL
+- API key missing from environment variables
+
+RENDER / GENERATION PIPELINE
+Use the external 3D generation API through HTTP requests.
+The backend should:
+1. receive scene plan
+2. detect scenario
+3. build the correct API payload
+4. send the request to the 3D generation service
+5. handle generation status or polling if required
+6. save the returned asset/video/output URL
+7. return the output URL/path to the frontend
+
+README
+Write a clear README that explains:
+- how to install dependencies
+- how to run frontend
+- how to run backend
+- how to launch LM Studio
+- which model to use in LM Studio
+- how to configure the 3D generation API key
+- how to run the end-to-end demo
+
+IMPORTANT
+Generate the project as if I want the whole codebase at once.
+Do not give explanations only.
+Generate actual code files and folder structure.
+Make the project as complete and demo-ready as possible and ready to be downloaded and running locally.
